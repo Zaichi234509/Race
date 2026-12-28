@@ -174,14 +174,29 @@
       }
       .touch-group { display: flex; gap: 8px; pointer-events: auto; }
       .tbtn {
-        width: 54px; height: 54px; border-radius: 12px;
+        width: 56px; height: 56px; border-radius: 12px;
         border: 1px solid rgba(0, 229, 255, 0.35);
-        background: rgba(8, 12, 22, 0.58); color: #fff;
+        background: rgba(8, 12, 22, 0.62); color: #fff;
         font-weight: 800; font-size: 13px;
+        touch-action: none;
+        -webkit-tap-highlight-color: transparent;
       }
+      .tbtn.active {
+        background: rgba(0, 229, 255, 0.38);
+        border-color: #00e5ff;
+        transform: scale(0.95);
+      }
+      .touch-top-right {
+        display: none; position: fixed; top: 18px; right: 14px; z-index: 28;
+        gap: 8px;
+      }
+      .tbtn.sm { width: auto; height: 36px; padding: 0 12px; font-size: 11px; letter-spacing: 0.1em; }
       @media (pointer: coarse) {
         .touch-controls { display: flex; }
+        .touch-top-right { display: flex; }
         .hud-bottom-left { display: none; }
+        .hud-bottom-right { bottom: 84px; right: 14px; padding: 8px 12px; min-width: 128px; }
+        #hudSpeed { font-size: 32px; }
       }
     </style>
   </head>
@@ -243,6 +258,11 @@
       </div>
 
       <div id="hudCount" class="hidden">3</div>
+
+      <div class="touch-top-right">
+        <button class="tbtn sm" data-touch="cam">CAM</button>
+        <button class="tbtn sm" data-touch="race">RACE</button>
+      </div>
 
       <div class="touch-controls">
         <div class="touch-group">

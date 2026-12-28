@@ -56,10 +56,10 @@ const input = new Input(canvas);
 const audio = new AudioEngine();
 
 setBoot(30, 'Synthesizing sky & atmosphere…');
-const sky = new Sky(scene, renderer);
+const sky = new Sky(renderer, scene);
 
 setBoot(55, 'Constructing Shuto / Edenfall city…');
-const city = new City(scene, sky);
+const city = new City(scene, renderer);
 scene.add(city.group);
 
 setBoot(74, 'Spawning traffic, rain & sky dragon…');
@@ -182,21 +182,46 @@ window.addEventListener('keydown', (e) => {
 });
 
 // ---------------------------------------------------------------------------
-// Touch controls
+// Touch controls (multi-touch friendly for mobile)
 // ---------------------------------------------------------------------------
+const touchState = { left: false, right: false, gas: false, brk: false, drift: false };
+function syncTouchInput() {
+  const steer = (touchState.right ? 1 : 0) - (touchState.left ? 1 : 0);
+  input.setTouch?.({
+    steer,
+    throttle: touchState.gas ? 1 : 0,
+    brake: touchState.brk ? 1 : 0,
+    handbrake: touchState.drift,
+  });
+}
 document.querySelectorAll('[data-touch]').forEach((btn) => {
   const key = btn.getAttribute('data-touch');
+  if (key === 'race') {
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (!started) startGame();
+      race.startRace(playerPhys);
+      showToast(`${race.event.name} — GET READY`);
+    });
+    return;
+  }
+  if (key === 'cam') {
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      const m = cameraRig.cycleMode();
+      showToast(`Camera: ${m.name}`);
+    });
+    return;
+  }
   const set = (v) => {
-    if (key === 'left') input.setTouch?.({ steer: v ? -1 : 0 });
-    else if (key === 'right') input.setTouch?.({ steer: v ? 1 : 0 });
-    else if (key === 'gas') input.setTouch?.({ throttle: v ? 1 : 0 });
-    else if (key === 'brk') input.setTouch?.({ brake: v ? 1 : 0 });
-    else if (key === 'drift') input.setTouch?.({ handbrake: v });
+    touchState[key] = v;
+    btn.classList.toggle('active', v);
+    syncTouchInput();
   };
-  btn.addEventListener('pointerdown', (e) => { e.preventDefault(); set(true); });
-  btn.addEventListener('pointerup', () => set(false));
+  btn.addEventListener('pointerdown', (e) => { e.preventDefault(); btn.setPointerCapture?.(e.pointerId); set(true); });
+  btn.addEventListener('pointerup', (e) => { e.preventDefault(); set(false); });
   btn.addEventListener('pointercancel', () => set(false));
-  btn.addEventListener('pointerleave', () => set(false));
+  btn.addEventListener('lostpointercapture', () => set(false));
 });
 
 // ---------------------------------------------------------------------------
