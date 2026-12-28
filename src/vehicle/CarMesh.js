@@ -432,17 +432,17 @@ export function buildCar(spec, paint, opts = {}) {
 /** Very cheap car for ambient traffic: one merged mesh per body colour. */
 export function buildTrafficCarGeometry(spec) {
   const parts = [];
-  const body = extrudeBody(spec);
-  parts.push(body);
+  const push = (g) => parts.push(g.index ? g.toNonIndexed() : g);
+  push(extrudeBody(spec));
   const cabin = new THREE.BoxGeometry(spec.width * 0.8, spec.height * 0.42, spec.length * 0.42);
   cabin.translate(0, spec.height * 0.86, -spec.length * 0.06);
-  parts.push(cabin);
+  push(cabin);
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
       const wg = new THREE.CylinderGeometry(spec.wheelR, spec.wheelR, 0.24, 8);
       wg.rotateZ(Math.PI / 2);
       wg.translate(sx * (spec.width * 0.5 - 0.04), spec.wheelR, sz * spec.wheelbase * 0.5);
-      parts.push(wg);
+      push(wg);
     }
   }
   const merged = mergeGeometries(parts, false);
